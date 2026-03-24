@@ -10,15 +10,19 @@ from datetime import datetime
 import base64
 import mistune
 
-CONFIG_FILE = Path.home() / ".cnblogs_config"
+# 优先从 skill 目录的 assets 读取配置文件，跨平台兼容
+SCRIPT_DIR = Path(__file__).parent.resolve()
+SKILL_CONFIG_FILE = SCRIPT_DIR.parent / "assets" / ".cnblogs_config"
+HOME_CONFIG_FILE = Path.home() / ".cnblogs_config"
 
 
 def load_config():
-    """Load configuration from ~/.cnblogs_config"""
-    if not CONFIG_FILE.exists():
+    """Load configuration from skill directory first, fallback to home directory"""
+    config_file = SKILL_CONFIG_FILE if SKILL_CONFIG_FILE.exists() else HOME_CONFIG_FILE
+    if not config_file.exists():
         return None
     config = {}
-    with open(CONFIG_FILE, encoding='utf-8') as f:
+    with open(config_file, encoding='utf-8') as f:
         for line in f:
             line = line.strip()
             if "=" in line and not line.startswith("#"):
@@ -28,13 +32,13 @@ def load_config():
 
 
 def save_config(api_url, blog_id, username, token):
-    """Save configuration to ~/.cnblogs_config"""
-    with open(CONFIG_FILE, "w", encoding='utf-8') as f:
+    """Save configuration to skill directory (cross-platform)"""
+    with open(SKILL_CONFIG_FILE, "w", encoding='utf-8') as f:
         f.write(f'api_url="{api_url}"\n')
         f.write(f'blog_id="{blog_id}"\n')
         f.write(f'username="{username}"\n')
         f.write(f'token="{token}"\n')
-    print(f"Configuration saved to {CONFIG_FILE}")
+    print(f"Configuration saved to {SKILL_CONFIG_FILE}")
 
 
 def get_config_interactive():

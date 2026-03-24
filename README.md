@@ -1,6 +1,6 @@
 # CNBlogs Publisher
 
-通过 MetaWeblog API 将文章发布到博客园（cnblogs.com）的 Claude Code 技能。
+通过 MetaWeblog API 将文章发布到博客园（cnblogs.com）的 Claude Code 技能，支持文章润色。
 
 ## 功能特性
 
@@ -10,6 +10,7 @@
 - **上传图片** - 支持图片上传到博客园
 - **获取分类** - 查看博客园可用分类
 - **自动提取标题** - 从 Markdown 文件自动提取标题
+- **文章润色** - 发布前自动检查作者署名、询问是否需要润色（结构调整、语言优化、格式规范化、添加 TL;DR）
 
 ## 安装
 
@@ -19,7 +20,7 @@ npx skills add yuwen773/cnblogs-publisher
 
 ## 配置
 
-首次使用时会提示输入以下配置信息，自动保存到 `~/.cnblogs_config`：
+首次使用时会提示输入以下配置信息，自动保存到 skill 目录的 `assets/.cnblogs_config`：
 
 | 配置项 | 说明 |
 |--------|------|
@@ -30,21 +31,26 @@ npx skills add yuwen773/cnblogs-publisher
 
 ### 更新配置
 
-```bash
-rm ~/.cnblogs_config
-```
+删除 `assets/.cnblogs_config` 后重新使用即可。
 
 ## 使用方法
 
 ### 发布文章
 
 ```bash
+# 从文件发布（自动提取标题、询问润色）
+python scripts/publish.py new --title "标题" --file ./post.md --categories "技术"
+
 # 直接发布
 python scripts/publish.py new --title "标题" --content "内容" --categories "技术,AI"
-
-# 从文件发布（自动提取标题）
-python scripts/publish.py new --file ./post.md --categories "技术"
 ```
+
+**发布流程（带润色）：**
+
+1. 检查作者署名 → 询问保留/修改/删除
+2. 询问是否需要润色
+3. 如需润色 → 执行润色（结构调整+语言优化+格式优化+TL;DR）
+4. 发布到博客园
 
 ### 编辑文章
 
@@ -78,6 +84,9 @@ cnblogs-publisher/
 ├── README.md             # 中文说明
 ├── README.en.md          # English documentation
 ├── LICENSE               # MIT 许可证
+├── .gitignore            # Git 忽略配置
+├── assets/               # 资源目录（配置文件）
+│   └── .cnblogs_config   # 博客园 API 配置（敏感信息，不上传）
 ├── scripts/
 │   └── publish.py        # 发布脚本
 └── references/
@@ -92,9 +101,10 @@ cnblogs-publisher/
 
 ## 注意事项
 
-- Token 过期后删除 `~/.cnblogs_config` 重新配置
+- Token 过期后删除 `assets/.cnblogs_config` 重新配置
 - 博客园允许重复标题，但建议保持唯一
-- Windows/macOS/Linux 跨平台兼容
+- 配置文件保存在 skill 目录，Windows/macOS/Linux 跨平台兼容
+- `assets/.cnblogs_config` 已加入 .gitignore，不会被提交到 Git
 
 ## License
 
